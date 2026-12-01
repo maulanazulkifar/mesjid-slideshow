@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Mail, Tv, AlertCircle, ArrowRight, Eye, EyeOff, Radio, Layers, Clock } from 'lucide-react';
+import { Lock, Mail, Tv, AlertCircle, ArrowRight, Eye, EyeOff, Sun, Moon } from 'lucide-react';
 import Link from 'next/link';
+import { useAdminTheme } from '@/lib/use-admin-theme';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
@@ -12,6 +13,7 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const router = useRouter();
+  const { theme, toggleTheme } = useAdminTheme();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,89 +42,44 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#111110] text-[#F4F3EE] flex items-center justify-center p-4 sm:p-8 font-sans">
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-[#181816] border border-white/[0.08] rounded-2xl overflow-hidden">
-        {/* Left Panel: Brand & Context */}
-        <div className="lg:col-span-6 p-6 sm:p-10 bg-[#151513] border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col justify-between gap-8">
-          <div>
-            <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#201F1C] border border-white/[0.08] mb-6">
-              <Tv className="w-4 h-4 text-[#D4A853]" strokeWidth={1.5} />
-              <span className="text-xs font-medium text-[#F4F3EE]">
-                Masjid Nur Al Iman
-              </span>
-            </div>
+    <div className="min-h-screen w-full bg-[#F7F8FA] dark:bg-[#0B0E14] text-[#0F172A] dark:text-[#F3F5F8] flex flex-col justify-center items-center p-6 font-sans relative transition-colors duration-150 ease-out">
+      {/* Theme Switch */}
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+        title={theme === 'dark' ? 'Mode terang' : 'Mode gelap'}
+        className="fixed top-4 right-4 p-2 rounded-lg bg-white dark:bg-[#11151E] hover:bg-[#F1F3F7] dark:hover:bg-[#181D29] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-[#475569] dark:text-[#949CAD] hover:text-[#0F172A] dark:hover:text-[#F3F5F8] transition-colors duration-150 ease-out"
+      >
+        {theme === 'dark' ? (
+          <Sun className="w-4 h-4" strokeWidth={1.5} />
+        ) : (
+          <Moon className="w-4 h-4" strokeWidth={1.5} />
+        )}
+      </button>
 
-            <h1 className="text-xl sm:text-2xl font-medium tracking-tight text-[#F4F3EE] leading-snug">
-              Konsol penayangan layar informasi masjid
-            </h1>
-            <p className="text-sm text-[#A3A199] mt-3 leading-relaxed">
-              Kelola jadwal banner kajian, pengumuman jamaah, dan video informasi yang tampil di Smart TV masjid secara terpusat.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#201F1C] border border-white/[0.08] flex items-center justify-center shrink-0">
-                <Radio className="w-4 h-4 text-[#D4A853]" strokeWidth={1.5} />
-              </div>
-              <div>
-                <p className="text-xs font-medium text-[#F4F3EE]">Sinkronisasi langsung ke TV</p>
-                <p className="text-xs text-[#6E6C65] mt-0.5">
-                  Perubahan urutan atau status tayang langsung diperbarui di layar
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#201F1C] border border-white/[0.08] flex items-center justify-center shrink-0">
-                <Layers className="w-4 h-4 text-[#A3A199]" strokeWidth={1.5} />
-              </div>
-              <div>
-                <p className="text-xs font-medium text-[#F4F3EE]">Dukungan gambar dan video HD</p>
-                <p className="text-xs text-[#6E6C65] mt-0.5">
-                  Mendukung poster JPG/PNG/WebP serta video MP4 dan WebM
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#201F1C] border border-white/[0.08] flex items-center justify-center shrink-0">
-                <Clock className="w-4 h-4 text-[#A3A199]" strokeWidth={1.5} />
-              </div>
-              <div>
-                <p className="text-xs font-medium text-[#F4F3EE]">Kontrol durasi tiap slide</p>
-                <p className="text-xs text-[#6E6C65] mt-0.5">
-                  Atur lama tampil per banner sesuai kebutuhan informasi
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-4 border-t border-white/[0.08]">
-            <Link
-              href="/display"
-              className="inline-flex items-center gap-2 text-xs font-medium text-[#A3A199] hover:text-[#F4F3EE] transition-colors duration-150 ease-out"
-            >
-              <Tv className="w-4 h-4" strokeWidth={1.5} />
-              <span>Buka tampilan Smart TV</span>
-              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-            </Link>
-          </div>
+      <div className="w-full max-w-sm">
+        {/* Brand Header */}
+        <div className="flex flex-col items-center text-center mb-8">
+          <img
+            src="/logo.png"
+            alt="Logo Masjid Nur Al Iman"
+            className="w-12 h-11 object-contain mb-4"
+          />
+          <h1 className="text-lg font-medium tracking-tight text-[#0F172A] dark:text-[#F3F5F8]">
+            Masjid Nur Al Iman
+          </h1>
+          <p className="text-xs text-[#64748B] dark:text-[#949CAD] mt-1">
+            Konsol penayangan Smart TV
+          </p>
         </div>
 
-        {/* Right Panel: Sign-in Form */}
-        <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-center">
-          <div className="mb-6">
-            <h2 className="text-lg font-medium text-[#F4F3EE]">Masuk ke panel admin</h2>
-            <p className="text-xs text-[#A3A199] mt-1">
-              Gunakan akun takmir yang terdaftar untuk melanjutkan
-            </p>
-          </div>
-
+        {/* Form Surface */}
+        <div className="bg-white dark:bg-[#11151E] border border-[#0F172A]/[0.08] dark:border-white/[0.08] rounded-xl p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none">
           {errorMsg && (
             <div
               role="alert"
-              className="mb-6 p-3 rounded-lg bg-[#201F1C] border border-[#D97777]/30 flex items-start gap-2 text-[#D97777] text-xs leading-relaxed"
+              className="mb-4 p-3 rounded-lg bg-[#FEF2F2] dark:bg-[#181D29] border border-[#B91C1C]/20 dark:border-[#E07A7A]/30 flex items-start gap-2 text-[#B91C1C] dark:text-[#E07A7A] text-xs leading-relaxed"
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
               <span>{errorMsg}</span>
@@ -131,12 +88,15 @@ export default function AdminLoginPage() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label htmlFor="admin-email" className="block text-xs font-medium text-[#A3A199] mb-2">
+              <label
+                htmlFor="admin-email"
+                className="block text-xs font-medium text-[#475569] dark:text-[#949CAD] mb-2"
+              >
                 Email admin
               </label>
               <div className="relative">
                 <Mail
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E6C65]"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8] dark:text-[#5F6778]"
                   strokeWidth={1.5}
                 />
                 <input
@@ -147,18 +107,21 @@ export default function AdminLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@masjid.id"
-                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#111110] border border-white/[0.08] text-sm text-[#F4F3EE] placeholder-[#6E6C65] focus-visible:outline-none focus-visible:border-[#D4A853]/60 transition-colors duration-150 ease-out"
+                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.12] dark:border-white/[0.08] text-sm text-[#0F172A] dark:text-[#F3F5F8] placeholder-[#94A3B8] dark:placeholder-[#5F6778] focus-visible:outline-none focus-visible:border-[#1B2468] dark:focus-visible:border-[#E5AD24]/70 focus-visible:bg-white dark:focus-visible:bg-[#0B0E14] transition-colors duration-150 ease-out"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="admin-password" className="block text-xs font-medium text-[#A3A199] mb-2">
+              <label
+                htmlFor="admin-password"
+                className="block text-xs font-medium text-[#475569] dark:text-[#949CAD] mb-2"
+              >
                 Password
               </label>
               <div className="relative">
                 <Lock
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E6C65]"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8] dark:text-[#5F6778]"
                   strokeWidth={1.5}
                 />
                 <input
@@ -169,13 +132,13 @@ export default function AdminLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Masukkan password"
-                  className="w-full pl-9 pr-10 py-2.5 rounded-lg bg-[#111110] border border-white/[0.08] text-sm text-[#F4F3EE] placeholder-[#6E6C65] focus-visible:outline-none focus-visible:border-[#D4A853]/60 transition-colors duration-150 ease-out"
+                  className="w-full pl-9 pr-10 py-2 rounded-lg bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.12] dark:border-white/[0.08] text-sm text-[#0F172A] dark:text-[#F3F5F8] placeholder-[#94A3B8] dark:placeholder-[#5F6778] focus-visible:outline-none focus-visible:border-[#1B2468] dark:focus-visible:border-[#E5AD24]/70 focus-visible:bg-white dark:focus-visible:bg-[#0B0E14] transition-colors duration-150 ease-out"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#6E6C65] hover:text-[#F4F3EE] transition-colors duration-150 ease-out"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#94A3B8] dark:text-[#5F6778] hover:text-[#0F172A] dark:hover:text-[#F3F5F8] transition-colors duration-150 ease-out"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" strokeWidth={1.5} />
@@ -189,7 +152,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-2.5 px-4 rounded-lg bg-[#F4F3EE] hover:bg-[#E5E3DC] active:scale-[0.99] disabled:opacity-50 text-[#111110] font-medium text-sm flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A853]/60"
+              className="w-full mt-2 py-2.5 px-4 rounded-lg bg-[#1B2468] hover:bg-[#151C52] dark:bg-[#F3F5F8] dark:hover:bg-[#E2E6EE] active:scale-[0.99] disabled:opacity-50 text-white dark:text-[#0B0E14] font-medium text-sm flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B2468]/40 dark:focus-visible:ring-[#E5AD24]/70"
             >
               {loading ? (
                 <span>Memproses...</span>
@@ -201,6 +164,16 @@ export default function AdminLoginPage() {
               )}
             </button>
           </form>
+        </div>
+
+        <div className="mt-6 text-center">
+          <Link
+            href="/display"
+            className="inline-flex items-center gap-2 text-xs text-[#64748B] dark:text-[#949CAD] hover:text-[#0F172A] dark:hover:text-[#F3F5F8] transition-colors duration-150 ease-out"
+          >
+            <Tv className="w-4 h-4" strokeWidth={1.5} />
+            <span>Buka tampilan Smart TV</span>
+          </Link>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -20,14 +20,18 @@ import {
   Plus,
   RefreshCw,
   Sliders,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useAdminTheme } from '@/lib/use-admin-theme';
 
 export default function AdminDashboardPage() {
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const router = useRouter();
+  const { theme, toggleTheme } = useAdminTheme();
 
   // Form Upload state
   const [file, setFile] = useState<File | null>(null);
@@ -403,37 +407,53 @@ export default function AdminDashboardPage() {
   const imageCount = items.length - videoCount;
 
   return (
-    <div className="min-h-screen bg-[#111110] text-[#F4F3EE] font-sans pb-16">
+    <div className="min-h-screen bg-[#F7F8FA] dark:bg-[#0B0E14] text-[#0F172A] dark:text-[#F3F5F8] font-sans pb-16">
       {/* Header */}
-      <header className="border-b border-white/[0.08] bg-[#111110]/90 backdrop-blur-md sticky top-0 z-30">
+      <header className="border-b border-[#0F172A]/[0.08] dark:border-white/[0.08] bg-white/90 dark:bg-[#0B0E14]/90 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-[#181816] border border-white/[0.08] flex items-center justify-center shrink-0">
-              <Tv className="w-4 h-4 text-[#D4A853]" strokeWidth={1.5} />
-            </div>
+            <img
+              src="/logo.png"
+              alt="Logo Masjid Nur Al Iman"
+              className="w-9 h-8 object-contain shrink-0"
+            />
             <div className="min-w-0">
-              <h1 className="text-sm font-medium text-[#F4F3EE] truncate">
+              <h1 className="text-sm font-medium text-[#0F172A] dark:text-[#F3F5F8] truncate">
                 Admin TV Masjid Nur Al Iman
               </h1>
-              <p className="text-xs text-[#6E6C65] truncate">
+              <p className="text-xs text-[#64748B] dark:text-[#5F6778] truncate">
                 {userEmail || 'Pengelola banner Smart TV'}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+              title={theme === 'dark' ? 'Mode terang' : 'Mode gelap'}
+              className="p-2 rounded-lg bg-white dark:bg-[#11151E] hover:bg-[#F1F3F7] dark:hover:bg-[#181D29] text-[#475569] dark:text-[#949CAD] hover:text-[#0F172A] dark:hover:text-[#F3F5F8] border border-[#0F172A]/[0.08] dark:border-white/[0.08] transition-colors duration-150 ease-out"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4" strokeWidth={1.5} />
+              ) : (
+                <Moon className="w-4 h-4" strokeWidth={1.5} />
+              )}
+            </button>
+
             <Link
               href="/display"
               target="_blank"
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#181816] hover:bg-[#201F1C] text-xs font-medium text-[#F4F3EE] transition-colors duration-150 ease-out border border-white/[0.08]"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-[#11151E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none hover:bg-[#F1F3F7] dark:hover:bg-[#181D29] text-xs font-medium text-[#0F172A] dark:text-[#F3F5F8] transition-colors duration-150 ease-out border border-[#0F172A]/[0.08] dark:border-white/[0.08]"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D4A853]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E5AD24]" />
               <span>Tampilan TV</span>
             </Link>
 
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#181816] hover:bg-[#201F1C] text-xs font-medium text-[#A3A199] hover:text-[#F4F3EE] border border-white/[0.08] transition-colors duration-150 ease-out"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-[#11151E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none hover:bg-[#F1F3F7] dark:hover:bg-[#181D29] text-xs font-medium text-[#475569] dark:text-[#949CAD] hover:text-[#0F172A] dark:hover:text-[#F3F5F8] border border-[#0F172A]/[0.08] dark:border-white/[0.08] transition-colors duration-150 ease-out"
             >
               <LogOut className="w-4 h-4" strokeWidth={1.5} />
               <span className="hidden sm:inline">Keluar</span>
@@ -443,52 +463,13 @@ export default function AdminDashboardPage() {
       </header>
 
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
-        {/* Compact Summary Strip */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-[#181816] border border-white/[0.08] rounded-xl p-4">
-            <p className="text-xs text-[#A3A199]">Sedang tayang</p>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-medium text-[#F4F3EE] font-mono tabular-nums">
-                {activeItems.length}
-              </span>
-              <span className="text-xs text-[#6E6C65] font-mono tabular-nums">
-                dari {items.length} slide
-              </span>
-            </div>
-          </div>
-
-          <div className="bg-[#181816] border border-white/[0.08] rounded-xl p-4">
-            <p className="text-xs text-[#A3A199]">Durasi satu siklus</p>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-medium text-[#F4F3EE] font-mono tabular-nums">
-                {totalCycleSeconds}
-              </span>
-              <span className="text-xs text-[#6E6C65]">detik</span>
-            </div>
-          </div>
-
-          <div className="bg-[#181816] border border-white/[0.08] rounded-xl p-4">
-            <p className="text-xs text-[#A3A199]">Komposisi media</p>
-            <div className="flex items-baseline gap-3 mt-1">
-              <span className="text-2xl font-medium text-[#F4F3EE] font-mono tabular-nums">
-                {imageCount}
-              </span>
-              <span className="text-xs text-[#6E6C65]">gambar</span>
-              <span className="text-[#6E6C65]">•</span>
-              <span className="text-2xl font-medium text-[#F4F3EE] font-mono tabular-nums">
-                {videoCount}
-              </span>
-              <span className="text-xs text-[#6E6C65]">video</span>
-            </div>
-          </div>
-        </section>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-6">
 
         {/* Global Status / Error Banner */}
         {errorMsg && (
           <div
             role="alert"
-            className="p-3 rounded-lg bg-[#201F1C] border border-[#D97777]/30 flex items-center gap-2 text-[#D97777] text-xs"
+            className="p-3 rounded-lg border border-[#B91C1C]/20 dark:border-[#E07A7A]/30 flex items-center gap-2 text-[#B91C1C] dark:text-[#E07A7A] bg-[#FEF2F2] dark:bg-[#181D29] text-xs"
           >
             <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             <span>{errorMsg}</span>
@@ -498,7 +479,7 @@ export default function AdminDashboardPage() {
         {uploadSuccess && (
           <div
             role="status"
-            className="p-3 rounded-lg bg-[#201F1C] border border-[#6BBF8E]/30 flex items-center gap-2 text-[#6BBF8E] text-xs"
+            className="p-3 rounded-lg border border-[#15803D]/20 dark:border-[#6BBF8E]/30 flex items-center gap-2 text-[#15803D] dark:text-[#6BBF8E] bg-[#F0FDF4] dark:bg-[#181D29] text-xs"
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             <span>Media berhasil diunggah dan ditambahkan ke slideshow</span>
@@ -508,15 +489,15 @@ export default function AdminDashboardPage() {
         {/* 2-Column Broadcast Workspace */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Upload Media Form */}
-          <section className="lg:col-span-5 lg:sticky lg:top-24 bg-[#181816] border border-white/[0.08] rounded-2xl p-6">
+          <section className="lg:col-span-5 lg:sticky lg:top-24 bg-white dark:bg-[#11151E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none border border-[#0F172A]/[0.08] dark:border-white/[0.08] rounded-2xl p-6">
             <div className="flex items-center justify-between mb-5">
               <div>
-                <h2 className="text-base font-medium text-[#F4F3EE]">Tambah banner baru</h2>
-                <p className="text-xs text-[#6E6C65] mt-1">
+                <h2 className="text-base font-medium text-[#0F172A] dark:text-[#F3F5F8]">Tambah banner baru</h2>
+                <p className="text-xs text-[#64748B] dark:text-[#5F6778] mt-1">
                   Unggah gambar atau video untuk antrean TV
                 </p>
               </div>
-              <Sliders className="w-4 h-4 text-[#6E6C65]" strokeWidth={1.5} />
+              <Sliders className="w-4 h-4 text-[#64748B] dark:text-[#5F6778]" strokeWidth={1.5} />
             </div>
 
             <form onSubmit={handleUploadSubmit} className="space-y-4">
@@ -535,10 +516,10 @@ export default function AdminDashboardPage() {
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
-              className={`border border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A853]/60 ${
+              className={`border border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5AD24]/60 ${
                 isDragging
-                  ? 'border-[#D4A853] bg-[#201F1C]'
-                  : 'border-white/[0.14] hover:border-[#D4A853]/60 bg-[#111110]'
+                  ? 'border-[#E5AD24] bg-[#F1F3F7] dark:bg-[#181D29]'
+                  : 'border-[#0F172A]/[0.15] dark:border-white/[0.14] hover:border-[#E5AD24]/60 bg-[#F7F8FA] dark:bg-[#0B0E14]'
               }`}
             >
               <input
@@ -551,7 +532,7 @@ export default function AdminDashboardPage() {
 
               {file && previewUrl ? (
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-left">
-                  <div className="w-28 h-16 rounded-lg overflow-hidden bg-[#201F1C] border border-white/[0.08] shrink-0">
+                  <div className="w-28 h-16 rounded-lg overflow-hidden bg-[#F1F3F7] dark:bg-[#181D29] border border-[#0F172A]/[0.08] dark:border-white/[0.08] shrink-0">
                     {file.type.startsWith('video/') ? (
                       <video src={previewUrl} className="w-full h-full object-cover" muted />
                     ) : (
@@ -559,26 +540,26 @@ export default function AdminDashboardPage() {
                     )}
                   </div>
                   <div className="min-w-0 text-center sm:text-left">
-                    <p className="text-sm font-medium text-[#F4F3EE] truncate max-w-xs">
+                    <p className="text-sm font-medium text-[#0F172A] dark:text-[#F3F5F8] truncate max-w-xs">
                       {file.name}
                     </p>
-                    <p className="text-xs text-[#A3A199] mt-1 font-mono tabular-nums">
+                    <p className="text-xs text-[#475569] dark:text-[#949CAD] mt-1 font-mono tabular-nums">
                       {(file.size / (1024 * 1024)).toFixed(2)} MB • {file.type || 'file'}
                     </p>
-                    <p className="text-xs text-[#6E6C65] mt-1">
+                    <p className="text-xs text-[#64748B] dark:text-[#5F6778] mt-1">
                       Klik atau seret file lain untuk mengganti
                     </p>
                   </div>
                 </div>
               ) : (
                 <div>
-                  <div className="w-12 h-12 rounded-lg bg-[#181816] border border-white/[0.08] flex items-center justify-center mx-auto mb-3">
-                    <UploadCloud className="w-5 h-5 text-[#A3A199]" strokeWidth={1.5} />
+                  <div className="w-12 h-12 rounded-lg bg-white dark:bg-[#11151E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none border border-[#0F172A]/[0.08] dark:border-white/[0.08] flex items-center justify-center mx-auto mb-3">
+                    <UploadCloud className="w-5 h-5 text-[#475569] dark:text-[#949CAD]" strokeWidth={1.5} />
                   </div>
-                  <p className="text-sm font-medium text-[#F4F3EE]">
+                  <p className="text-sm font-medium text-[#0F172A] dark:text-[#F3F5F8]">
                     {isDragging ? 'Lepaskan file di sini' : 'Klik atau seret file gambar atau video ke sini'}
                   </p>
-                  <p className="text-xs text-[#6E6C65] mt-1">
+                  <p className="text-xs text-[#64748B] dark:text-[#5F6778] mt-1">
                     Mendukung JPG, PNG, WebP, MP4, WebM
                   </p>
                 </div>
@@ -588,7 +569,7 @@ export default function AdminDashboardPage() {
             {/* Inputs */}
             <div className="space-y-4">
               <div>
-                <label htmlFor="banner-title" className="block text-xs font-medium text-[#A3A199] mb-2">
+                <label htmlFor="banner-title" className="block text-xs font-medium text-[#475569] dark:text-[#949CAD] mb-2">
                   Judul banner
                 </label>
                 <input
@@ -597,13 +578,13 @@ export default function AdminDashboardPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Misal: Jadwal Kajian Jumat"
-                  className="w-full px-3 py-2 rounded-lg bg-[#111110] border border-white/[0.08] text-sm text-[#F4F3EE] placeholder-[#6E6C65] focus-visible:outline-none focus-visible:border-[#D4A853]/60 transition-colors duration-150 ease-out"
+                  className="w-full px-3 py-2 rounded-lg bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-sm text-[#0F172A] dark:text-[#F3F5F8] placeholder-[#94A3B8] dark:placeholder-[#5F6778] focus-visible:outline-none focus-visible:border-[#E5AD24]/60 transition-colors duration-150 ease-out"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label htmlFor="banner-duration" className="block text-xs font-medium text-[#A3A199]">
+                  <label htmlFor="banner-duration" className="block text-xs font-medium text-[#475569] dark:text-[#949CAD]">
                     Durasi tampil (detik)
                   </label>
                   <div className="flex items-center gap-1">
@@ -614,8 +595,8 @@ export default function AdminDashboardPage() {
                         onClick={() => setDuration(preset)}
                         className={`px-2 py-0.5 rounded text-xs font-mono tabular-nums border transition-colors duration-150 ease-out ${
                           duration === preset
-                            ? 'bg-[#201F1C] border-[#D4A853]/60 text-[#F4F3EE]'
-                            : 'bg-transparent border-white/[0.08] text-[#6E6C65] hover:text-[#A3A199]'
+                            ? 'bg-[#F1F3F7] dark:bg-[#181D29] border-[#E5AD24]/60 text-[#0F172A] dark:text-[#F3F5F8]'
+                            : 'bg-transparent border-[#0F172A]/[0.08] dark:border-white/[0.08] text-[#64748B] dark:text-[#5F6778] hover:text-[#475569] dark:text-[#949CAD]'
                         }`}
                       >
                         {preset}d
@@ -625,7 +606,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="relative">
                   <Clock
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E6C65]"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] dark:text-[#5F6778]"
                     strokeWidth={1.5}
                   />
                   <input
@@ -634,23 +615,23 @@ export default function AdminDashboardPage() {
                     min="1"
                     value={duration}
                     onChange={(e) => setDuration(parseInt(e.target.value, 10))}
-                    className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#111110] border border-white/[0.08] text-sm text-[#F4F3EE] focus-visible:outline-none focus-visible:border-[#D4A853]/60 transition-colors duration-150 ease-out font-mono tabular-nums"
+                    className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-sm text-[#0F172A] dark:text-[#F3F5F8] focus-visible:outline-none focus-visible:border-[#E5AD24]/60 transition-colors duration-150 ease-out font-mono tabular-nums"
                   />
                 </div>
               </div>
             </div>
 
             {uploading && (
-              <div className="space-y-2 p-4 rounded-lg bg-[#201F1C] border border-white/[0.08]">
-                <div className="flex justify-between text-xs text-[#A3A199]">
+              <div className="space-y-2 p-4 rounded-lg bg-[#F1F3F7] dark:bg-[#181D29] border border-[#0F172A]/[0.08] dark:border-white/[0.08]">
+                <div className="flex justify-between text-xs text-[#475569] dark:text-[#949CAD]">
                   <span>{uploadStatus}</span>
-                  <span className="font-mono tabular-nums font-medium text-[#F4F3EE]">
+                  <span className="font-mono tabular-nums font-medium text-[#0F172A] dark:text-[#F3F5F8]">
                     {uploadProgress}%
                   </span>
                 </div>
-                <div className="w-full bg-[#111110] rounded-full h-1.5 overflow-hidden">
+                <div className="w-full bg-[#F7F8FA] dark:bg-[#0B0E14] rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="bg-[#D4A853] h-1.5 rounded-full transition-[width] duration-200 ease-out"
+                    className="bg-[#E5AD24] h-1.5 rounded-full transition-[width] duration-200 ease-out"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
@@ -660,7 +641,7 @@ export default function AdminDashboardPage() {
             <button
               type="submit"
               disabled={uploading || !file}
-              className="w-full px-5 py-2.5 rounded-lg bg-[#F4F3EE] hover:bg-[#E5E3DC] active:scale-[0.99] disabled:opacity-40 text-[#111110] font-medium text-sm flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A853]/60"
+              className="w-full px-5 py-2.5 rounded-lg bg-[#1B2468] hover:bg-[#151C52] dark:bg-[#F3F5F8] dark:hover:bg-[#E2E6EE] active:scale-[0.99] disabled:opacity-40 text-white dark:text-[#0B0E14] font-medium text-sm flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5AD24]/60"
             >
               {uploading ? (
                 <>
@@ -680,19 +661,19 @@ export default function AdminDashboardPage() {
         </section>
 
         {/* Right Column: Media Management List */}
-        <section className="lg:col-span-7 bg-[#181816] border border-white/[0.08] rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-5">
+        <section className="lg:col-span-7 bg-white dark:bg-[#11151E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none border border-[#0F172A]/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
+          <div className="flex items-center justify-between px-6 py-5 border-b border-[#0F172A]/[0.08] dark:border-white/[0.08]">
             <div>
-              <h2 className="text-base font-medium text-[#F4F3EE]">Antrean banner slideshow</h2>
-              <p className="text-xs text-[#6E6C65] mt-1">
-                Urutan penayangan di Smart TV mengikuti daftar ini
+              <h2 className="text-base font-medium text-[#0F172A] dark:text-[#F3F5F8]">Antrean banner slideshow</h2>
+              <p className="text-xs text-[#475569] dark:text-[#949CAD] mt-1 font-mono tabular-nums">
+                {activeItems.length} tayang dari {items.length} slide · {totalCycleSeconds} dtk per siklus
               </p>
             </div>
 
             <button
               onClick={fetchItems}
               aria-label="Muat ulang daftar banner"
-              className="p-2 rounded-lg bg-[#201F1C] hover:bg-[#2A2824] border border-white/[0.08] text-[#A3A199] hover:text-[#F4F3EE] transition-colors duration-150 ease-out"
+              className="p-2 rounded-lg bg-[#F1F3F7] dark:bg-[#181D29] hover:bg-[#E2E6EE] dark:hover:bg-[#202737] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-[#475569] dark:text-[#949CAD] hover:text-[#0F172A] dark:hover:text-[#F3F5F8] transition-colors duration-150 ease-out"
               title="Muat ulang data"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
@@ -700,28 +681,28 @@ export default function AdminDashboardPage() {
           </div>
 
           {loading ? (
-            <div className="py-12 text-center text-[#6E6C65] text-sm">Memuat data media...</div>
+            <div className="py-12 text-center text-[#64748B] dark:text-[#5F6778] text-sm">Memuat data media...</div>
           ) : items.length === 0 ? (
-            <div className="py-12 text-center text-[#6E6C65] text-sm">
+            <div className="py-12 text-center text-[#64748B] dark:text-[#5F6778] text-sm">
               Belum ada media yang diunggah. Unggah file baru melalui formulir di samping.
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-[#0F172A]/[0.08] dark:divide-white/[0.08]">
               {items.map((item, index) => (
                 <div
                   key={item.id}
-                  className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border transition-colors duration-150 ease-out gap-4 ${
+                  className={`flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 transition-colors duration-150 ease-out gap-4 ${
                     item.is_active
-                      ? 'bg-[#111110] border-white/[0.08]'
-                      : 'bg-[#111110]/60 border-white/[0.05] opacity-60'
+                      ? 'hover:bg-[#F7F8FA] dark:hover:bg-white/[0.02]'
+                      : 'opacity-50 hover:bg-[#F7F8FA] dark:hover:bg-white/[0.02]/60 dark:hover:bg-white/[0.01] dark:bg-[#0B0E14]/60'
                   }`}
                 >
                   {/* Left: Order Index, Thumbnail & Info */}
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-xs font-mono tabular-nums text-[#6E6C65] w-5 shrink-0">
+                    <span className="text-xs font-mono tabular-nums text-[#64748B] dark:text-[#5F6778] w-5 shrink-0">
                       {String(index + 1).padStart(2, '0')}
                     </span>
-                    <div className="relative w-24 h-16 rounded-lg overflow-hidden bg-[#201F1C] border border-white/[0.08] shrink-0">
+                    <div className="relative w-24 h-16 rounded-lg overflow-hidden bg-[#F1F3F7] dark:bg-[#181D29] border border-[#0F172A]/[0.08] dark:border-white/[0.08] shrink-0">
                       {item.type === 'image' ? (
                         <img
                           src={item.url}
@@ -735,33 +716,33 @@ export default function AdminDashboardPage() {
                           muted
                         />
                       )}
-                      <div className="absolute top-1 left-1 bg-[#111110]/85 p-1 rounded border border-white/[0.08]">
+                      <div className="absolute top-1 left-1 bg-[#F7F8FA] dark:bg-[#0B0E14]/85 p-1 rounded border border-[#0F172A]/[0.08] dark:border-white/[0.08]">
                         {item.type === 'image' ? (
-                          <FileImage className="w-3.5 h-3.5 text-[#F4F3EE]" strokeWidth={1.5} />
+                          <FileImage className="w-3.5 h-3.5 text-[#0F172A] dark:text-[#F3F5F8]" strokeWidth={1.5} />
                         ) : (
-                          <FileVideo className="w-3.5 h-3.5 text-[#F4F3EE]" strokeWidth={1.5} />
+                          <FileVideo className="w-3.5 h-3.5 text-[#0F172A] dark:text-[#F3F5F8]" strokeWidth={1.5} />
                         )}
                       </div>
                     </div>
 
                     <div className="min-w-0">
-                      <h3 className="text-sm font-medium text-[#F4F3EE] truncate">{item.title}</h3>
-                      <div className="flex items-center gap-3 text-xs text-[#A3A199] mt-1">
+                      <h3 className="text-sm font-medium text-[#0F172A] dark:text-[#F3F5F8] truncate">{item.title}</h3>
+                      <div className="flex items-center gap-3 text-xs text-[#475569] dark:text-[#949CAD] mt-1">
                         <span>{item.type === 'video' ? 'Video' : 'Gambar'}</span>
-                        <span className="text-[#6E6C65]">•</span>
+                        <span className="text-[#64748B] dark:text-[#5F6778]">•</span>
                         <span className="flex items-center gap-1 font-mono tabular-nums">
-                          <Clock className="w-3.5 h-3.5 text-[#6E6C65]" strokeWidth={1.5} />
+                          <Clock className="w-3.5 h-3.5 text-[#64748B] dark:text-[#5F6778]" strokeWidth={1.5} />
                           {item.duration} dtk
                         </span>
-                        <span className="text-[#6E6C65]">•</span>
+                        <span className="text-[#64748B] dark:text-[#5F6778]">•</span>
                         <span
                           className={`inline-flex items-center gap-1.5 ${
-                            item.is_active ? 'text-[#F4F3EE]' : 'text-[#6E6C65]'
+                            item.is_active ? 'text-[#0F172A] dark:text-[#F3F5F8]' : 'text-[#64748B] dark:text-[#5F6778]'
                           }`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              item.is_active ? 'bg-[#D4A853]' : 'bg-[#6E6C65]'
+                              item.is_active ? 'bg-[#E5AD24]' : 'bg-[#5F6778]'
                             }`}
                           />
                           {item.is_active ? 'Tayang' : 'Nonaktif'}
@@ -771,14 +752,14 @@ export default function AdminDashboardPage() {
                   </div>
 
                   {/* Right: Controls */}
-                  <div className="flex items-center gap-2 border-t sm:border-t-0 border-white/[0.08] pt-3 sm:pt-0 justify-end">
+                  <div className="flex items-center gap-2 border-t sm:border-t-0 border-[#0F172A]/[0.08] dark:border-white/[0.08] pt-3 sm:pt-0 justify-end">
                     {/* Reorder Buttons */}
-                    <div className="flex items-center bg-[#201F1C] border border-white/[0.08] rounded-lg overflow-hidden mr-1">
+                    <div className="flex items-center bg-[#F1F3F7] dark:bg-[#181D29] border border-[#0F172A]/[0.08] dark:border-white/[0.08] rounded-lg overflow-hidden mr-1">
                       <button
                         onClick={() => moveOrder(index, 'up')}
                         disabled={index === 0}
                         aria-label={`Naikkan urutan ${item.title}`}
-                        className="p-2 hover:bg-[#2A2824] disabled:opacity-25 text-[#F4F3EE] transition-colors duration-150 ease-out"
+                        className="p-2 hover:bg-[#E2E6EE] dark:hover:bg-[#202737] disabled:opacity-25 text-[#0F172A] dark:text-[#F3F5F8] transition-colors duration-150 ease-out"
                         title="Naikkan urutan"
                       >
                         <ArrowUp className="w-4 h-4" strokeWidth={1.5} />
@@ -787,7 +768,7 @@ export default function AdminDashboardPage() {
                         onClick={() => moveOrder(index, 'down')}
                         disabled={index === items.length - 1}
                         aria-label={`Turunkan urutan ${item.title}`}
-                        className="p-2 hover:bg-[#2A2824] disabled:opacity-25 text-[#F4F3EE] transition-colors duration-150 ease-out border-l border-white/[0.08]"
+                        className="p-2 hover:bg-[#E2E6EE] dark:hover:bg-[#202737] disabled:opacity-25 text-[#0F172A] dark:text-[#F3F5F8] transition-colors duration-150 ease-out border-l border-[#0F172A]/[0.08] dark:border-white/[0.08]"
                         title="Turunkan urutan"
                       >
                         <ArrowDown className="w-4 h-4" strokeWidth={1.5} />
@@ -795,16 +776,16 @@ export default function AdminDashboardPage() {
                     </div>
 
                     {/* Quick Duration Input */}
-                    <div className="flex items-center bg-[#201F1C] border border-white/[0.08] rounded-lg px-2 py-1.5">
+                    <div className="flex items-center bg-[#F1F3F7] dark:bg-[#181D29] border border-[#0F172A]/[0.08] dark:border-white/[0.08] rounded-lg px-2 py-1.5">
                       <input
                         type="number"
                         min="1"
                         aria-label={`Durasi tampil ${item.title} dalam detik`}
                         value={item.duration}
                         onChange={(e) => updateDuration(item.id, parseInt(e.target.value, 10))}
-                        className="w-10 bg-transparent text-xs text-center font-mono tabular-nums text-[#F4F3EE] focus:outline-none"
+                        className="w-10 bg-transparent text-xs text-center font-mono tabular-nums text-[#0F172A] dark:text-[#F3F5F8] focus:outline-none"
                       />
-                      <span className="text-xs text-[#6E6C65] pr-1">dtk</span>
+                      <span className="text-xs text-[#64748B] dark:text-[#5F6778] pr-1">dtk</span>
                     </div>
 
                     {/* Active Toggle */}
@@ -813,8 +794,8 @@ export default function AdminDashboardPage() {
                       aria-label={item.is_active ? `Sembunyikan ${item.title}` : `Tampilkan ${item.title}`}
                       className={`p-2 rounded-lg border transition-colors duration-150 ease-out ${
                         item.is_active
-                          ? 'bg-[#F4F3EE] text-[#111110] border-[#F4F3EE] hover:bg-[#E5E3DC]'
-                          : 'bg-[#201F1C] border-white/[0.08] text-[#A3A199] hover:text-[#F4F3EE]'
+                          ? 'bg-[#1B2468] text-white border-[#1B2468] hover:bg-[#151C52] dark:bg-[#F3F5F8] dark:text-[#0B0E14] dark:border-[#F3F5F8] dark:hover:bg-[#E2E6EE]'
+                          : 'bg-[#F1F3F7] dark:bg-[#181D29] border-[#0F172A]/[0.08] dark:border-white/[0.08] text-[#475569] dark:text-[#949CAD] hover:text-[#0F172A] dark:hover:text-[#F3F5F8]'
                       }`}
                       title={item.is_active ? 'Sembunyikan' : 'Tampilkan'}
                     >
@@ -830,13 +811,13 @@ export default function AdminDashboardPage() {
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => handleDelete(item.id)}
-                          className="px-2.5 py-2 rounded-lg bg-[#D97777] hover:bg-[#C66565] text-[#111110] text-xs font-medium transition-colors duration-150 ease-out"
+                          className="px-2.5 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-medium transition-colors duration-150 ease-out"
                         >
                           Hapus
                         </button>
                         <button
                           onClick={() => setConfirmDeleteId(null)}
-                          className="px-2.5 py-2 rounded-lg bg-[#201F1C] hover:bg-[#2A2824] border border-white/[0.08] text-[#A3A199] hover:text-[#F4F3EE] text-xs font-medium transition-colors duration-150 ease-out"
+                          className="px-2.5 py-2 rounded-lg bg-[#F1F3F7] dark:bg-[#181D29] hover:bg-[#E2E6EE] dark:hover:bg-[#202737] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-[#475569] dark:text-[#949CAD] hover:text-[#0F172A] dark:hover:text-[#F3F5F8] text-xs font-medium transition-colors duration-150 ease-out"
                         >
                           Batal
                         </button>
@@ -845,7 +826,7 @@ export default function AdminDashboardPage() {
                       <button
                         onClick={() => setConfirmDeleteId(item.id)}
                         aria-label={`Hapus ${item.title}`}
-                        className="p-2 rounded-lg bg-[#201F1C] border border-white/[0.08] text-[#A3A199] hover:text-[#D97777] hover:bg-[#2A2824] transition-colors duration-150 ease-out"
+                        className="p-2 rounded-lg bg-[#F1F3F7] dark:bg-[#181D29] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-[#475569] dark:text-[#949CAD] hover:text-[#DC2626] dark:hover:text-[#D97777] hover:bg-[#E2E6EE] dark:hover:bg-[#202737] transition-colors duration-150 ease-out"
                         title="Hapus media"
                       >
                         <Trash2 className="w-4 h-4" strokeWidth={1.5} />
