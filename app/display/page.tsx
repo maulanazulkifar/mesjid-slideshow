@@ -169,28 +169,30 @@ export default function DisplayPage() {
     >
       {/* Loading state */}
       {loading && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black z-40">
-          <RefreshCw className="w-10 h-10 text-white animate-spin mb-4" />
-          <p className="text-sm font-mono text-zinc-400 uppercase tracking-widest">MEMUAT SLIDESHOW TV...</p>
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#111110] z-40">
+          <RefreshCw className="w-6 h-6 text-[#D4A853] animate-spin mb-4" strokeWidth={1.5} />
+          <p className="text-sm text-[#A3A199]">Memuat slideshow TV...</p>
         </div>
       )}
 
       {/* Empty State */}
       {!loading && items.length === 0 && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black z-20 px-6 text-center">
-          <div className="w-20 h-20 rounded-3xl bg-zinc-950 border border-zinc-800 flex items-center justify-center mb-6">
-            <Monitor className="w-9 h-9 text-white" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#111110] z-20 px-6 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-[#181816] border border-white/[0.08] flex items-center justify-center mb-6">
+            <Monitor className="w-6 h-6 text-[#D4A853]" strokeWidth={1.5} />
           </div>
-          <h1 className="text-2xl font-bold text-white mb-2 tracking-widest uppercase font-mono">BELUM ADA BANNER SLIDESHOW</h1>
-          <p className="text-zinc-500 max-w-md mb-8 leading-relaxed text-sm">
-            Belum ada media gambar atau video aktif yang diunggah. Silakan masuk ke Panel Admin untuk mengunggah banner baru.
+          <h1 className="text-xl font-medium text-[#F4F3EE] mb-2">
+            Belum ada banner slideshow
+          </h1>
+          <p className="text-[#A3A199] max-w-md mb-6 leading-relaxed text-sm">
+            Belum ada media gambar atau video aktif yang diunggah. Silakan masuk ke panel admin untuk mengunggah banner baru.
           </p>
           <Link
             href="/admin/login"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-zinc-200 text-black font-semibold text-sm transition-all shadow-lg"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#F4F3EE] hover:bg-[#E5E3DC] text-[#111110] font-medium text-sm transition-colors duration-150 ease-out"
           >
-            <Lock className="w-4 h-4 text-black" />
-            <span>BUKA PANEL ADMIN</span>
+            <Lock className="w-4 h-4" strokeWidth={1.5} />
+            <span>Buka panel admin</span>
           </Link>
         </div>
       )}
@@ -232,24 +234,24 @@ export default function DisplayPage() {
 
       {/* Bottom Floating Control Bar */}
       <div
-        className={`absolute bottom-6 right-8 z-30 transition-all duration-300 ${
-          showControls ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
+        className={`absolute bottom-6 right-6 z-30 transition-[opacity,transform] duration-200 ease-out ${
+          showControls ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
         }`}
       >
-        <div className="flex items-center gap-3 bg-black/80 backdrop-blur-md border border-zinc-800 px-4 py-2 rounded-2xl shadow-2xl">
+        <div className="flex items-center gap-2 bg-[#181816]/95 border border-white/[0.1] p-2 rounded-xl">
           <button
             onClick={toggleFullscreen}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-xs font-medium text-white transition-colors border border-zinc-800 font-mono"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#201F1C] hover:bg-[#2A2824] text-xs font-medium text-[#F4F3EE] transition-colors duration-150 ease-out border border-white/[0.08]"
           >
-            <Maximize className="w-3.5 h-3.5" />
-            FULLSCREEN TV
+            <Maximize className="w-4 h-4 text-[#A3A199]" strokeWidth={1.5} />
+            <span>Layar penuh</span>
           </button>
           <Link
             href="/admin/login"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-xs font-semibold text-black transition-colors font-mono"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F4F3EE] hover:bg-[#E5E3DC] text-xs font-medium text-[#111110] transition-colors duration-150 ease-out"
           >
-            <Lock className="w-3.5 h-3.5 text-black" />
-            ADMIN PANEL
+            <Lock className="w-4 h-4" strokeWidth={1.5} />
+            <span>Panel admin</span>
           </Link>
         </div>
       </div>

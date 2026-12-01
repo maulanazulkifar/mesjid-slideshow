@@ -1,6 +1,45 @@
 const FIVEMANAGE_API_KEY = process.env.FIVEMANAGE_API_KEY || '';
 
 /**
+ * Generate a presigned URL for direct browser-to-Fivemanage upload (API v3, supports up to 1GB)
+ */
+export async function getFivemanagePresignedUrl(
+  contentType: string
+): Promise<{ uploadUrl: string }> {
+  if (!FIVEMANAGE_API_KEY) {
+    throw new Error('FIVEMANAGE_API_KEY is not configured');
+  }
+
+  const fileType = contentType.startsWith('video/')
+    ? 'video'
+    : contentType.startsWith('image/')
+    ? 'image'
+    : 'file';
+
+  const res = await fetch(
+    `https://api.fivemanage.com/api/v3/file/presigned-url?fileType=${fileType}`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: FIVEMANAGE_API_KEY,
+      },
+    }
+  );
+
+  const data = await res.json();
+
+  if (!res.ok || !data?.data?.presignedUrl) {
+    throw new Error(
+      data?.message || data?.error || 'Failed to get presigned URL from Fivemanage'
+    );
+  }
+
+  return {
+    uploadUrl: data.data.presignedUrl,
+  };
+}
+
+/**
  * Upload an image or video to Fivemanage Object Storage API
  */
 export async function uploadToFivemanage(
@@ -52,20 +91,30 @@ export async function uploadToFivemanage(
 }
 
 /**
- * Delete a file from Fivemanage API by key/ID or URL
+ * Delete a file from Fivemanage API by key/ID
  */
 export async function deleteFromFivemanage(keyOrId: string): Promise<boolean> {
   try {
     if (!FIVEMANAGE_API_KEY || !keyOrId) return false;
 
-    const res = await fetch(`https://api.fivemanage.com/api/v2/file/${keyOrId}`, {
+    const v3Res = await fetch(`https://api.fivemanage.com/api/v3/file/${keyOrId}`, {
       method: 'DELETE',
       headers: {
         Authorization: FIVEMANAGE_API_KEY,
       },
     });
 
-    return res.ok;
+    if (v3Res.ok) return true;
+
+    // Fallback to v2 for older uploads
+    const v2Res = await fetch(`https://api.fivemanage.com/api/v2/file/${keyOrId}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: FIVEMANAGE_API_KEY,
+      },
+    });
+
+    return v2Res.ok;
   } catch (error) {
     console.error('Failed to delete object from Fivemanage:', error);
     return false;

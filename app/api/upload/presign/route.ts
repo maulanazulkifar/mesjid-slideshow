@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPresignedUploadUrl } from '@/lib/r2';
+import { getFivemanagePresignedUrl } from '@/lib/fivemanage';
 
 export async function POST(req: NextRequest) {
   try {
@@ -27,10 +28,12 @@ export async function POST(req: NextRequest) {
     const hasFivemanage = Boolean(process.env.FIVEMANAGE_API_KEY);
     const hasR2 = Boolean(process.env.R2_ACCESS_KEY_ID && process.env.R2_ACCOUNT_ID);
 
-    // If Fivemanage is configured and R2 is not, inform frontend to fallback to Fivemanage
+    // If Fivemanage is configured and R2 is not, generate Fivemanage presigned URL
     if (hasFivemanage && !hasR2) {
+      const { uploadUrl } = await getFivemanagePresignedUrl(contentType);
       return NextResponse.json({
         provider: 'fivemanage',
+        uploadUrl,
       });
     }
 
