@@ -18,3 +18,21 @@ export interface UploadMediaRequest {
   type: MediaType;
   duration?: number;
 }
+
+export interface JamSettings {
+  id?: string;
+  city: string;
+  running_text: string;
+  iqomah_fajr: number;
+  iqomah_dhuhr: number;
+  iqomah_asr: number;
+  iqomah_maghrib: number;
+  iqomah_isha: number;
+  offset_fajr?: number;
+  offset_sunrise?: number;
+  offset_dhuhr?: number;
+  offset_asr?: number;
+  offset_maghrib?: number;
+  offset_isha?: number;
+  updated_at?: string;
+}

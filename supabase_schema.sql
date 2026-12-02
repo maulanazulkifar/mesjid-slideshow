@@ -52,3 +52,45 @@ USING (true);
 
 -- 5. Enable Realtime on media_items (Optional, for instant TV update)
 ALTER PUBLICATION supabase_realtime ADD TABLE public.media_items;
+
+-- 6. Create jam_settings table for Mosque Clock & Iqomah configuration
+CREATE TABLE IF NOT EXISTS public.jam_settings (
+    id TEXT PRIMARY KEY DEFAULT 'default',
+    city VARCHAR(100) NOT NULL DEFAULT 'Pagedangan (Kab. Tangerang)',
+    running_text TEXT NOT NULL DEFAULT 'Mohon menjaga ketenangan, meluruskan shaf, dan menonaktifkan nada dering ponsel saat berada di dalam masjid.',
+    iqomah_fajr INTEGER NOT NULL DEFAULT 12,
+    iqomah_dhuhr INTEGER NOT NULL DEFAULT 10,
+    iqomah_asr INTEGER NOT NULL DEFAULT 10,
+    iqomah_maghrib INTEGER NOT NULL DEFAULT 7,
+    iqomah_isha INTEGER NOT NULL DEFAULT 10,
+    offset_fajr INTEGER NOT NULL DEFAULT 0,
+    offset_sunrise INTEGER NOT NULL DEFAULT 0,
+    offset_dhuhr INTEGER NOT NULL DEFAULT 0,
+    offset_asr INTEGER NOT NULL DEFAULT 0,
+    offset_maghrib INTEGER NOT NULL DEFAULT 0,
+    offset_isha INTEGER NOT NULL DEFAULT 0,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- If jam_settings already exists, run these safely:
+ALTER TABLE public.jam_settings ADD COLUMN IF NOT EXISTS offset_fajr INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE public.jam_settings ADD COLUMN IF NOT EXISTS offset_sunrise INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE public.jam_settings ADD COLUMN IF NOT EXISTS offset_dhuhr INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE public.jam_settings ADD COLUMN IF NOT EXISTS offset_asr INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE public.jam_settings ADD COLUMN IF NOT EXISTS offset_maghrib INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE public.jam_settings ADD COLUMN IF NOT EXISTS offset_isha INTEGER NOT NULL DEFAULT 0;
+
+INSERT INTO public.jam_settings (id) VALUES ('default') ON CONFLICT (id) DO NOTHING;
+
+ALTER TABLE public.jam_settings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public jam_settings are viewable by everyone"
+ON public.jam_settings
+FOR SELECT
+USING (true);
+
+CREATE POLICY "Authenticated users can manage jam_settings"
+ON public.jam_settings
+FOR ALL
+TO authenticated
+USING (true);

@@ -1,8 +1,8 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { MediaItem } from '@/types';
+import { MediaItem, JamSettings } from '@/types';
 import {
   UploadCloud,
   Tv,
@@ -46,6 +46,26 @@ export default function AdminDashboardPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Jam & Iqomah settings state
+  const [jamSettings, setJamSettings] = useState<JamSettings>({
+    city: 'Pagedangan (Kab. Tangerang)',
+    running_text:
+      'Mohon menjaga ketenangan, meluruskan shaf, dan menonaktifkan nada dering ponsel saat berada di dalam masjid.',
+    iqomah_fajr: 12,
+    iqomah_dhuhr: 10,
+    iqomah_asr: 10,
+    iqomah_maghrib: 7,
+    iqomah_isha: 10,
+    offset_fajr: 0,
+    offset_sunrise: 0,
+    offset_dhuhr: 0,
+    offset_asr: 0,
+    offset_maghrib: 0,
+    offset_isha: 0,
+  });
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsSaved, setSettingsSaved] = useState(false);
 
   // Create and clean up object URL for selected file preview
   useEffect(() => {
@@ -92,7 +112,45 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     fetchItems();
+    const loadSettings = async () => {
+      try {
+        const res = await fetch('/api/settings');
+        const data = await res.json();
+        if (res.ok && data.settings) {
+          setJamSettings(data.settings as JamSettings);
+        }
+      } catch (err) {
+        console.error('Fetch jam settings error:', err);
+      }
+    };
+    loadSettings();
   }, [fetchItems]);
+
+  // Save Jam & Iqomah settings
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingSettings(true);
+    setSettingsSaved(false);
+    setErrorMsg(null);
+    try {
+      const res = await fetch('/api/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(jamSettings),
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error || 'Gagal menyimpan pengaturan jam');
+      }
+      if (data.settings) setJamSettings(data.settings as JamSettings);
+      setSettingsSaved(true);
+      setTimeout(() => setSettingsSaved(false), 3000);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Gagal menyimpan pengaturan jam');
+    } finally {
+      setSavingSettings(false);
+    }
+  };
 
   // Handle Logout via Server Endpoint
   const handleLogout = async () => {
@@ -443,6 +501,15 @@ export default function AdminDashboardPage() {
             </button>
 
             <Link
+              href="/jam"
+              target="_blank"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-[#11151E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none hover:bg-[#F1F3F7] dark:hover:bg-[#181D29] text-xs font-medium text-[#0F172A] dark:text-[#F3F5F8] transition-colors duration-150 ease-out border border-[#0F172A]/[0.08] dark:border-white/[0.08]"
+            >
+              <Clock className="w-4 h-4 text-[#E5AD24]" strokeWidth={1.5} />
+              <span className="hidden sm:inline">Jam TV</span>
+            </Link>
+
+            <Link
               href="/display"
               target="_blank"
               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-[#11151E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none hover:bg-[#F1F3F7] dark:hover:bg-[#181D29] text-xs font-medium text-[#0F172A] dark:text-[#F3F5F8] transition-colors duration-150 ease-out border border-[#0F172A]/[0.08] dark:border-white/[0.08]"
@@ -488,8 +555,9 @@ export default function AdminDashboardPage() {
 
         {/* 2-Column Broadcast Workspace */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Upload Media Form */}
-          <section className="lg:col-span-5 lg:sticky lg:top-24 bg-white dark:bg-[#11151E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none border border-[#0F172A]/[0.08] dark:border-white/[0.08] rounded-2xl p-6">
+          {/* Left Column: Upload & Jam Settings */}
+          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+          <section className="bg-white dark:bg-[#11151E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none border border-[#0F172A]/[0.08] dark:border-white/[0.08] rounded-2xl p-6">
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h2 className="text-base font-medium text-[#0F172A] dark:text-[#F3F5F8]">Tambah banner baru</h2>
@@ -659,6 +727,166 @@ export default function AdminDashboardPage() {
             </button>
           </form>
         </section>
+
+          {/* Pengaturan Jam & Iqomah */}
+          <section className="bg-white dark:bg-[#11151E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none border border-[#0F172A]/[0.08] dark:border-white/[0.08] rounded-2xl p-6">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2 className="text-base font-medium text-[#0F172A] dark:text-[#F3F5F8]">
+                  Pengaturan jam & iqomah
+                </h2>
+                <p className="text-xs text-[#64748B] dark:text-[#5F6778] mt-1">
+                  Berlaku untuk halaman tampilan TV /jam
+                </p>
+              </div>
+              <Clock className="w-4 h-4 text-[#64748B] dark:text-[#5F6778]" strokeWidth={1.5} />
+            </div>
+
+            <form onSubmit={handleSaveSettings} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="jam-city"
+                  className="block text-xs font-medium text-[#475569] dark:text-[#949CAD] mb-2"
+                >
+                  Kota jadwal sholat
+                </label>
+                <select
+                  id="jam-city"
+                  value={jamSettings.city}
+                  onChange={(e) => setJamSettings({ ...jamSettings, city: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-sm text-[#0F172A] dark:text-[#F3F5F8] focus-visible:outline-none focus-visible:border-[#E5AD24]/60 transition-colors duration-150 ease-out"
+                >
+                  {[
+                    'Pagedangan (Kab. Tangerang)',
+                    'Tangerang Selatan',
+                    'Jakarta',
+                    'Bandung',
+                    'Surabaya',
+                    'Semarang',
+                    'Yogyakarta',
+                    'Medan',
+                    'Makassar',
+                  ].map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    )
+                  )}
+                </select>
+              </div>
+
+              <div>
+                <span className="block text-xs font-medium text-[#475569] dark:text-[#949CAD] mb-2">
+                  Durasi iqomah (menit)
+                </span>
+                <div className="grid grid-cols-5 gap-2">
+                  {(
+                    [
+                      { key: 'iqomah_fajr', label: 'Subuh' },
+                      { key: 'iqomah_dhuhr', label: 'Dzuhur' },
+                      { key: 'iqomah_asr', label: 'Ashar' },
+                      { key: 'iqomah_maghrib', label: 'Maghrib' },
+                      { key: 'iqomah_isha', label: 'Isya' },
+                    ] as const
+                  ).map((item) => (
+                    <div key={item.key}>
+                      <label
+                        htmlFor={item.key}
+                        className="block text-[11px] text-[#64748B] dark:text-[#5F6778] mb-1 text-center"
+                      >
+                        {item.label}
+                      </label>
+                      <input
+                        id={item.key}
+                        type="number"
+                        min="1"
+                        max="60"
+                        value={jamSettings[item.key]}
+                        onChange={(e) =>
+                          setJamSettings({
+                            ...jamSettings,
+                            [item.key]: Math.max(1, parseInt(e.target.value, 10) || 1),
+                          })
+                        }
+                        className="w-full px-1 py-1.5 rounded-lg bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-xs text-center font-mono tabular-nums text-[#0F172A] dark:text-[#F3F5F8] focus-visible:outline-none focus-visible:border-[#E5AD24]/60"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <span className="block text-xs font-medium text-[#475569] dark:text-[#949CAD] mb-2">
+                  Koreksi jadwal sholat (± menit)
+                </span>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  {(
+                    [
+                      { key: 'offset_fajr', label: 'Subuh' },
+                      { key: 'offset_sunrise', label: 'Syuruq' },
+                      { key: 'offset_dhuhr', label: 'Dzuhur' },
+                      { key: 'offset_asr', label: 'Ashar' },
+                      { key: 'offset_maghrib', label: 'Maghrib' },
+                      { key: 'offset_isha', label: 'Isya' },
+                    ] as const
+                  ).map((item) => (
+                    <div key={item.key}>
+                      <label
+                        htmlFor={item.key}
+                        className="block text-[11px] text-[#64748B] dark:text-[#5F6778] mb-1 text-center"
+                      >
+                        {item.label}
+                      </label>
+                      <input
+                        id={item.key}
+                        type="number"
+                        min="-30"
+                        max="30"
+                        value={jamSettings[item.key] ?? 0}
+                        onChange={(e) => {
+                          const parsed = parseInt(e.target.value, 10);
+                          setJamSettings({
+                            ...jamSettings,
+                            [item.key]: isNaN(parsed) ? 0 : Math.max(-30, Math.min(30, parsed)),
+                          });
+                        }}
+                        className="w-full px-1 py-1.5 rounded-lg bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-xs text-center font-mono tabular-nums text-[#0F172A] dark:text-[#F3F5F8] focus-visible:outline-none focus-visible:border-[#E5AD24]/60"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="jam-running-text"
+                  className="block text-xs font-medium text-[#475569] dark:text-[#949CAD] mb-2"
+                >
+                  Teks info bawah
+                </label>
+                <textarea
+                  id="jam-running-text"
+                  rows={2}
+                  value={jamSettings.running_text}
+                  onChange={(e) => setJamSettings({ ...jamSettings, running_text: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-xs text-[#0F172A] dark:text-[#F3F5F8] placeholder-[#94A3B8] dark:placeholder-[#5F6778] focus-visible:outline-none focus-visible:border-[#E5AD24]/60 transition-colors duration-150 ease-out resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingSettings}
+                className="w-full px-4 py-2 rounded-lg bg-[#F1F3F7] dark:bg-[#181D29] hover:bg-[#E2E6EE] dark:hover:bg-[#202737] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-xs font-medium text-[#0F172A] dark:text-[#F3F5F8] transition-colors duration-150 ease-out disabled:opacity-50"
+              >
+                {savingSettings
+                  ? 'Menyimpan...'
+                  : settingsSaved
+                  ? 'Pengaturan tersimpan'
+                  : 'Simpan pengaturan jam'}
+              </button>
+            </form>
+          </section>
+          </div>
 
         {/* Right Column: Media Management List */}
         <section className="lg:col-span-7 bg-white dark:bg-[#11151E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none border border-[#0F172A]/[0.08] dark:border-white/[0.08] rounded-xl overflow-hidden">
