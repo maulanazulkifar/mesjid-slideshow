@@ -89,6 +89,7 @@ export default function UndanganPage() {
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'sent'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [templateSaved, setTemplateSaved] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
@@ -113,6 +114,23 @@ export default function UndanganPage() {
   const handleTemplateChange = (val: string) => {
     setTemplate(val);
     localStorage.setItem('undangan_template', val);
+  };
+
+  const handleSaveTemplate = (e: React.FormEvent) => {
+    e.preventDefault();
+    localStorage.setItem('undangan_base_url', baseUrl.trim() || DEFAULT_BASE_URL);
+    localStorage.setItem('undangan_template', template);
+    setTemplateSaved(true);
+    setSuccessMsg('Pengaturan pesan WhatsApp tersimpan');
+    setTimeout(() => setTemplateSaved(false), 2500);
+  };
+
+  const handleResetTemplate = () => {
+    setBaseUrl(DEFAULT_BASE_URL);
+    setTemplate(DEFAULT_TEMPLATE);
+    localStorage.setItem('undangan_base_url', DEFAULT_BASE_URL);
+    localStorage.setItem('undangan_template', DEFAULT_TEMPLATE);
+    setSuccessMsg('Pesan WhatsApp dikembalikan ke bawaan');
   };
 
   const fetchGuests = useCallback(async () => {
@@ -786,7 +804,7 @@ export default function UndanganPage() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <form onSubmit={handleSaveTemplate} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div>
                     <label
@@ -819,6 +837,22 @@ export default function UndanganPage() {
                       className="w-full px-3 py-2 rounded-lg bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-xs leading-relaxed text-[#0F172A] dark:text-[#F3F5F8] focus-visible:outline-none focus-visible:border-[#E5AD24]/60"
                     />
                   </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-lg bg-[#1B2468] hover:bg-[#151C52] dark:bg-[#F3F5F8] dark:hover:bg-[#E2E6EE] text-white dark:text-[#0B0E14] text-xs font-medium transition-colors"
+                    >
+                      {templateSaved ? 'Tersimpan' : 'Simpan pesan'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetTemplate}
+                      className="px-3 py-2 rounded-lg bg-[#F1F3F7] dark:bg-[#181D29] hover:bg-[#E2E6EE] dark:hover:bg-[#202737] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-xs text-[#475569] dark:text-[#949CAD] transition-colors"
+                    >
+                      Reset default
+                    </button>
+                  </div>
                 </div>
 
                 <div className="p-4 rounded-xl bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.08] dark:border-white/[0.08]">
@@ -829,7 +863,7 @@ export default function UndanganPage() {
                     {previewMessage}
                   </pre>
                 </div>
-              </div>
+              </form>
             </section>
           )}
 
