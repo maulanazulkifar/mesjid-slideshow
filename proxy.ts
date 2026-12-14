@@ -1,23 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 export function proxy(request: NextRequest) {
-  const response = NextResponse.next();
-  const origin = request.headers.get('origin');
-  const host = request.headers.get('host');
+  const { pathname } = request.nextUrl;
 
-  // Strict CORS policy: Allow same-origin requests or exact matching host
-  if (origin) {
-    const originUrl = new URL(origin);
-    if (host && originUrl.host === host) {
-      response.headers.set('Access-Control-Allow-Origin', origin);
-      response.headers.set('Access-Control-Allow-Credentials', 'true');
+  // Protect /admin/* routes (except /admin/login) when admin_token cookie is missing
+  if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
+    const token = request.cookies.get('admin_token')?.value;
+    if (!token) {
+      return NextResponse.redirect(new URL('/admin/login', request.url));
     }
-    // Note: If cross-origin request from unknown domain occurs, no Access-Control-Allow-Origin header is set.
+  }
+
+  const response = NextResponse.next();
+
+  if (pathname.startsWith('/api')) {
+    const origin = request.headers.get('origin');
+    const host = request.headers.get('host');
+
+    // Strict CORS policy: Allow same-origin requests or exact matching host
+    if (origin) {
+      const originUrl = new URL(origin);
+      if (host && originUrl.host === host) {
+        response.headers.set('Access-Control-Allow-Origin', origin);
+        response.headers.set('Access-Control-Allow-Credentials', 'true');
+      }
+    }
   }
 
   return response;
 }
 
 export const config = {
-  matcher: '/api/:path*',
+  matcher: ['/api/:path*', '/admin/:path*'],
 };

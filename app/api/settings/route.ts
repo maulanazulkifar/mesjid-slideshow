@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase-server';
+import { createAdminClient, requireAdmin } from '@/lib/supabase-server';
 import { JamSettings } from '@/types';
 
 const DEFAULT_SETTINGS: JamSettings = {
@@ -65,8 +65,10 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
+    const auth = await requireAdmin(req);
+    if (!auth.authorized) return auth.response;
     const body = await req.json();
-    const supabase = createAdminClient();
+    const supabase = auth.supabase;
 
     const payload: JamSettings = {
       id: 'default',

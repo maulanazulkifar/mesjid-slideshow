@@ -85,15 +85,19 @@ export default function AdminDashboardPage() {
       try {
         const res = await fetch('/api/auth/session');
         const data = await res.json();
-        if (data.authenticated && data.user) {
+        if (!res.ok || !data.authenticated) {
+          router.replace('/admin/login');
+          return;
+        }
+        if (data.user) {
           setUserEmail(data.user.email || 'Admin');
         }
-      } catch (err) {
-        console.error('Session check error:', err);
+      } catch {
+        router.replace('/admin/login');
       }
     };
     checkSession();
-  }, []);
+  }, [router]);
 
   // Fetch all media items via Server Endpoint
   const fetchItems = useCallback(async () => {

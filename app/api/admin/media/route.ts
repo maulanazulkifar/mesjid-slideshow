@@ -1,9 +1,11 @@
-import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase-server';
+import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/supabase-server';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const supabase = createAdminClient();
+    const auth = await requireAdmin(req);
+    if (!auth.authorized) return auth.response;
+    const supabase = auth.supabase;
     const { data, error } = await supabase
       .from('media_items')
       .select('*')

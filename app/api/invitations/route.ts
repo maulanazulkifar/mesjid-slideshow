@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase-server';
+import { requireAdmin } from '@/lib/supabase-server';
 
 export function normalizeWaPhone(raw: string): string {
   const digits = raw.replace(/[^\d]/g, '');
@@ -9,9 +9,11 @@ export function normalizeWaPhone(raw: string): string {
   return digits;
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const supabase = createAdminClient();
+    const auth = await requireAdmin(req);
+    if (!auth.authorized) return auth.response;
+    const supabase = auth.supabase;
     const { data, error } = await supabase
       .from('invitation_guests')
       .select('*')
@@ -32,8 +34,10 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireAdmin(req);
+    if (!auth.authorized) return auth.response;
     const body = await req.json();
-    const supabase = createAdminClient();
+    const supabase = auth.supabase;
 
     // Batch insert support
     if (Array.isArray(body.guests)) {
@@ -87,6 +91,8 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
+    const auth = await requireAdmin(req);
+    if (!auth.authorized) return auth.response;
     const body = await req.json();
     const { id, name, phone, status } = body;
 
@@ -102,7 +108,7 @@ export async function PATCH(req: NextRequest) {
       updates.sent_at = status === 'sent' ? new Date().toISOString() : null;
     }
 
-    const supabase = createAdminClient();
+    const supabase = auth.supabase;
     const { data, error } = await supabase
       .from('invitation_guests')
       .update(updates)
@@ -122,6 +128,8 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    const auth = await requireAdmin(req);
+    if (!auth.authorized) return auth.response;
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
 
@@ -129,7 +137,7 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'ID tamu wajib diisi' }, { status: 400 });
     }
 
-    const supabase = createAdminClient();
+    const supabase = auth.supabase;
     const { error } = await supabase
       .from('invitation_guests')
       .delete()

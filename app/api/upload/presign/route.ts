@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPresignedUploadUrl } from '@/lib/r2';
 import { getFivemanagePresignedUrl } from '@/lib/fivemanage';
+import { requireAdmin } from '@/lib/supabase-server';
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireAdmin(req);
+    if (!auth.authorized) return auth.response;
     const body = await req.json();
     const { fileName, contentType } = body;
 

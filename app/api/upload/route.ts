@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { uploadToFivemanage } from '@/lib/fivemanage';
 import { uploadToR2 } from '@/lib/r2';
-import { createAdminClient } from '@/lib/supabase-server';
+import { requireAdmin } from '@/lib/supabase-server';
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireAdmin(req);
+    if (!auth.authorized) return auth.response;
+    const supabase = auth.supabase;
     const contentTypeHeader = req.headers.get('content-type') || '';
 
     // Direct Upload completion: Client uploaded to R2 directly and passes metadata as JSON
@@ -16,7 +19,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'URL is required' }, { status: 400 });
       }
 
-      const supabase = createAdminClient();
       const { data: maxItem } = await supabase
         .from('media_items')
         .select('sort_order')
@@ -88,7 +90,6 @@ export async function POST(req: NextRequest) {
     }
 
     // Determine current max sort order
-    const supabase = createAdminClient();
     const { data: maxItem } = await supabase
       .from('media_items')
       .select('sort_order')

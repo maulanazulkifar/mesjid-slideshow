@@ -133,8 +133,21 @@ export default function UndanganPage() {
   }, []);
 
   useEffect(() => {
-    fetchGuests();
-  }, [fetchGuests]);
+    const checkSessionAndLoad = async () => {
+      try {
+        const res = await fetch('/api/auth/session');
+        const data = await res.json();
+        if (!res.ok || !data.authenticated) {
+          router.replace('/admin/login');
+          return;
+        }
+        fetchGuests();
+      } catch {
+        router.replace('/admin/login');
+      }
+    };
+    checkSessionAndLoad();
+  }, [fetchGuests, router]);
 
   const handleLogout = async () => {
     try {

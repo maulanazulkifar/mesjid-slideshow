@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase-server';
+import { requireAdmin } from '@/lib/supabase-server';
 import { deleteFromR2 } from '@/lib/r2';
 import { deleteFromFivemanage } from '@/lib/fivemanage';
 
@@ -9,9 +9,11 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireAdmin(req);
+    if (!auth.authorized) return auth.response;
     const { id } = await params;
     const body = await req.json();
-    const supabase = createAdminClient();
+    const supabase = auth.supabase;
 
     const updateFields: Record<string, any> = {
       updated_at: new Date().toISOString(),
@@ -45,8 +47,10 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireAdmin(req);
+    if (!auth.authorized) return auth.response;
     const { id } = await params;
-    const supabase = createAdminClient();
+    const supabase = auth.supabase;
 
     // 1. Fetch item to get r2_key and url
     const { data: item, error: fetchError } = await supabase
