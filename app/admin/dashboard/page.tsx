@@ -22,6 +22,7 @@ import {
   Sliders,
   Sun,
   Moon,
+  Send,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAdminTheme } from '@/lib/use-admin-theme';
@@ -499,6 +500,14 @@ export default function AdminDashboardPage() {
                 <Moon className="w-4 h-4" strokeWidth={1.5} />
               )}
             </button>
+
+            <Link
+              href="/admin/undangan"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-[#11151E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none hover:bg-[#F1F3F7] dark:hover:bg-[#181D29] text-xs font-medium text-[#0F172A] dark:text-[#F3F5F8] transition-colors duration-150 ease-out border border-[#0F172A]/[0.08] dark:border-white/[0.08]"
+            >
+              <Send className="w-4 h-4 text-[#E5AD24]" strokeWidth={1.5} />
+              <span className="hidden sm:inline">Undangan</span>
+            </Link>
 
             <Link
               href="/jam"

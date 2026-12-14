@@ -36,3 +36,12 @@ export interface JamSettings {
   offset_isha?: number;
   updated_at?: string;
 }
+
+export interface InvitationGuest {
+  id: string;
+  name: string;
+  phone: string;
+  status: 'pending' | 'sent';
+  sent_at: string | null;
+  created_at: string;
+}
