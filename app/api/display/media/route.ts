@@ -23,7 +23,7 @@ export async function GET() {
       return afterStart && beforeEnd;
     });
 
-    return NextResponse.json({ success: true, items: scheduledItems }, {
+    return NextResponse.json({ success: true, items: scheduledItems, serverTime: Date.now() }, {
       headers: {
         'Cache-Control': 'no-store, max-age=0',
       },

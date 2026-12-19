@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { MediaItem, JamSettings } from '@/types';
+import { getSyncedSlideState } from '@/lib/slide-sync';
 import { Maximize, Lock, Monitor, MapPin, Timer, X } from 'lucide-react';
 
 interface PrayerTimings {
@@ -110,9 +111,7 @@ export default function JamMasjidPage() {
   const [items, setItems] = useState<MediaItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const itemsRef = useRef<MediaItem[]>([]);
-  itemsRef.current = items;
+  const clockOffsetRef = useRef<number>(0);
 
   // Controls & Iqomah simulation
   const [showControls, setShowControls] = useState(false);
@@ -216,6 +215,9 @@ export default function JamMasjidPage() {
     try {
       const res = await fetch('/api/display/media');
       const data = await res.json();
+      if (typeof data.serverTime === 'number') {
+        clockOffsetRef.current = data.serverTime - Date.now();
+      }
       if (res.ok && data.items) {
         setItems(data.items as MediaItem[]);
       }
@@ -251,30 +253,19 @@ export default function JamMasjidPage() {
     return () => clearInterval(syncInterval);
   }, [fetchActiveItems, fetchSettings]);
 
-  // Slide advancement
-  const nextSlide = useCallback(() => {
-    if (itemsRef.current.length <= 1) return;
-    setCurrentIndex((prev) => (prev + 1) % itemsRef.current.length);
-  }, []);
-
+  // Deterministic wall-clock slide synchronization across all monitors
   useEffect(() => {
-    if (items.length <= 1) return;
-    if (timerRef.current) clearTimeout(timerRef.current);
+    if (items.length === 0) return;
 
-    const safeIndex = currentIndex % items.length;
-    const currentItem = items[safeIndex];
-    if (!currentItem) return;
-
-    const durationMs = Math.max(currentItem.duration || 10, 2) * 1000;
-    timerRef.current = setTimeout(
-      nextSlide,
-      currentItem.type === 'video' ? durationMs + 3000 : durationMs
-    );
-
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+    const syncSlide = () => {
+      const { index } = getSyncedSlideState(items, Date.now() + clockOffsetRef.current);
+      setCurrentIndex((prev) => (prev === index ? prev : index));
     };
-  }, [currentIndex, items, nextSlide]);
+
+    syncSlide();
+    const interval = setInterval(syncSlide, 500);
+    return () => clearInterval(interval);
+  }, [items]);
 
   useEffect(() => {
     if (items.length === 0) return;
@@ -283,7 +274,8 @@ export default function JamMasjidPage() {
     if (currentItem?.type === 'video' && videoRef.current) {
       const vid = videoRef.current;
       vid.muted = true;
-      vid.currentTime = 0;
+      const { elapsedSec } = getSyncedSlideState(items, Date.now() + clockOffsetRef.current);
+      vid.currentTime = elapsedSec;
       vid.play().catch(() => {});
     }
   }, [currentIndex, items]);
@@ -470,11 +462,8 @@ export default function JamMasjidPage() {
                       src={item.url}
                       autoPlay={isActive}
                       muted
+                      loop
                       playsInline
-                      onEnded={() => {
-                        if (timerRef.current) clearTimeout(timerRef.current);
-                        nextSlide();
-                      }}
                       className="w-full h-full object-contain"
                     />
                   )}

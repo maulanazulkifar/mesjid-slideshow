@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { MediaItem } from '@/types';
+import { getSyncedSlideState } from '@/lib/slide-sync';
 import { Monitor, RefreshCw, Maximize, Lock } from 'lucide-react';
 import Link from 'next/link';
 
@@ -12,7 +13,7 @@ export default function DisplayPage() {
   const [loading, setLoading] = useState(true);
   const [showControls, setShowControls] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const clockOffsetRef = useRef<number>(0);
   const mouseMoveTimeout = useRef<NodeJS.Timeout | null>(null);
 
   // Preload image assets in background to ensure smooth TV transition
@@ -30,6 +31,9 @@ export default function DisplayPage() {
     try {
       const res = await fetch('/api/display/media');
       const data = await res.json();
+      if (typeof data.serverTime === 'number') {
+        clockOffsetRef.current = data.serverTime - Date.now();
+      }
       if (res.ok && data.items) {
         const fetchedItems = data.items as MediaItem[];
         setItems((prevItems) => {
@@ -82,43 +86,21 @@ export default function DisplayPage() {
     };
   }, [fetchActiveItems]);
 
-  const itemsRef = useRef<MediaItem[]>([]);
-  itemsRef.current = items;
-
-  // Transition to next slide
-  const nextSlide = useCallback(() => {
-    if (itemsRef.current.length <= 1) return;
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % itemsRef.current.length);
-  }, []);
-
-  // Slide timer logic
+  // Deterministic wall-clock slide synchronization across all monitors
   useEffect(() => {
-    if (items.length <= 1) return;
+    if (items.length === 0) return;
 
-    if (timerRef.current) clearTimeout(timerRef.current);
-
-    const safeIndex = currentIndex % items.length;
-    const currentItem = items[safeIndex];
-    if (!currentItem) return;
-
-    const durationMs = Math.max(currentItem.duration || 10, 2) * 1000;
-
-    if (currentItem.type === 'image') {
-      timerRef.current = setTimeout(() => {
-        nextSlide();
-      }, durationMs);
-    } else if (currentItem.type === 'video') {
-      timerRef.current = setTimeout(() => {
-        nextSlide();
-      }, durationMs + 3000);
-    }
-
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+    const syncSlide = () => {
+      const { index } = getSyncedSlideState(items, Date.now() + clockOffsetRef.current);
+      setCurrentIndex((prev) => (prev === index ? prev : index));
     };
-  }, [currentIndex, items, nextSlide]);
 
-  // Imperatively ensure video autoplay whenever currentIndex lands on a video slide
+    syncSlide();
+    const interval = setInterval(syncSlide, 500);
+    return () => clearInterval(interval);
+  }, [items]);
+
+  // Imperatively ensure video autoplay & sync playback position when landing on a video slide
   useEffect(() => {
     if (items.length === 0) return;
     const safeIndex = currentIndex % items.length;
@@ -127,7 +109,8 @@ export default function DisplayPage() {
     if (currentItem?.type === 'video' && videoRef.current) {
       const vid = videoRef.current;
       vid.muted = true;
-      vid.currentTime = 0;
+      const { elapsedSec } = getSyncedSlideState(items, Date.now() + clockOffsetRef.current);
+      vid.currentTime = elapsedSec;
       const playPromise = vid.play();
       if (playPromise !== undefined) {
         playPromise.catch((err) => {
@@ -136,12 +119,6 @@ export default function DisplayPage() {
       }
     }
   }, [currentIndex, items]);
-
-  // When video ends, move to next slide immediately
-  const handleVideoEnded = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    nextSlide();
-  };
 
   // Mouse activity auto-hide controls
   const handleMouseMove = () => {
@@ -221,8 +198,8 @@ export default function DisplayPage() {
                     src={item.url}
                     autoPlay={isActive}
                     muted
+                    loop
                     playsInline
-                    onEnded={handleVideoEnded}
                     className="w-full h-full object-contain bg-black"
                   />
                 )}
