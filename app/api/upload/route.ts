@@ -13,7 +13,15 @@ export async function POST(req: NextRequest) {
     // Direct Upload completion: Client uploaded to R2 directly and passes metadata as JSON
     if (contentTypeHeader.includes('application/json')) {
       const body = await req.json();
-      const { title = 'Untitled', type = 'image', url, r2_key, duration = 10 } = body;
+      const {
+        title = 'Untitled',
+        type = 'image',
+        url,
+        r2_key,
+        duration = 10,
+        start_at = null,
+        end_at = null,
+      } = body;
 
       if (!url) {
         return NextResponse.json({ error: 'URL is required' }, { status: 400 });
@@ -40,6 +48,8 @@ export async function POST(req: NextRequest) {
             duration: isNaN(parsedDuration) || parsedDuration < 1 ? 10 : parsedDuration,
             sort_order: nextSortOrder,
             is_active: true,
+            start_at: start_at || null,
+            end_at: end_at || null,
           },
         ])
         .select()

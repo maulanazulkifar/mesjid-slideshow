@@ -15,7 +15,15 @@ export async function GET() {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true, items: data || [] }, {
+    // Filter by optional start_at and end_at schedule window
+    const nowMs = Date.now();
+    const scheduledItems = (data || []).filter((item) => {
+      const afterStart = !item.start_at || new Date(item.start_at).getTime() <= nowMs;
+      const beforeEnd = !item.end_at || new Date(item.end_at).getTime() >= nowMs;
+      return afterStart && beforeEnd;
+    });
+
+    return NextResponse.json({ success: true, items: scheduledItems }, {
       headers: {
         'Cache-Control': 'no-store, max-age=0',
       },

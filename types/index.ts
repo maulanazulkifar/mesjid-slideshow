@@ -9,6 +9,8 @@ export interface MediaItem {
   duration: number; // in seconds
   sort_order: number;
   is_active: boolean;
+  start_at?: string | null;
+  end_at?: string | null;
   created_at: string;
   updated_at: string;
 }

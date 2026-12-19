@@ -23,9 +23,38 @@ import {
   Sun,
   Moon,
   Send,
+  Calendar,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAdminTheme } from '@/lib/use-admin-theme';
+
+function toLocalInputValue(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatScheduleLabel(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(d);
+}
+
+function getScheduleStatus(item: MediaItem): 'inactive' | 'scheduled' | 'expired' | 'active' {
+  if (!item.is_active) return 'inactive';
+  const now = Date.now();
+  if (item.start_at && new Date(item.start_at).getTime() > now) return 'scheduled';
+  if (item.end_at && new Date(item.end_at).getTime() < now) return 'expired';
+  return 'active';
+}
 
 export default function AdminDashboardPage() {
   const [items, setItems] = useState<MediaItem[]>([]);
@@ -40,12 +69,18 @@ export default function AdminDashboardPage() {
   const [isDragging, setIsDragging] = useState(false);
   const [title, setTitle] = useState('');
   const [duration, setDuration] = useState<number>(10);
+  const [startAt, setStartAt] = useState('');
+  const [endAt, setEndAt] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [uploadStatus, setUploadStatus] = useState<string>('');
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [editingScheduleId, setEditingScheduleId] = useState<string | null>(null);
+  const [editStartAt, setEditStartAt] = useState('');
+  const [editEndAt, setEditEndAt] = useState('');
+  const [savingSchedule, setSavingSchedule] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Jam & Iqomah settings state
@@ -337,6 +372,8 @@ export default function AdminDashboardPage() {
           url: finalUrl,
           r2_key: finalKey,
           duration: duration,
+          start_at: startAt ? new Date(startAt).toISOString() : null,
+          end_at: endAt ? new Date(endAt).toISOString() : null,
         }),
       });
 
@@ -349,6 +386,8 @@ export default function AdminDashboardPage() {
       setFile(null);
       setTitle('');
       setDuration(10);
+      setStartAt('');
+      setEndAt('');
       setUploadProgress(0);
       setUploadStatus('');
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -358,6 +397,48 @@ export default function AdminDashboardPage() {
       setErrorMsg(err.message || 'Terjadi kesalahan saat upload');
     } finally {
       setUploading(false);
+    }
+  };
+
+  // Start editing schedule for a banner item
+  const startEditSchedule = (item: MediaItem) => {
+    setConfirmDeleteId(null);
+    setEditingScheduleId(item.id);
+    setEditStartAt(toLocalInputValue(item.start_at));
+    setEditEndAt(toLocalInputValue(item.end_at));
+  };
+
+  // Save schedule via Server Endpoint
+  const handleSaveSchedule = async (id: string) => {
+    setSavingSchedule(true);
+    setErrorMsg(null);
+    try {
+      const startIso = editStartAt ? new Date(editStartAt).toISOString() : null;
+      const endIso = editEndAt ? new Date(editEndAt).toISOString() : null;
+
+      if (startIso && endIso && new Date(endIso).getTime() <= new Date(startIso).getTime()) {
+        throw new Error('Waktu selesai (takedown) harus setelah waktu mulai tayang');
+      }
+
+      const res = await fetch(`/api/media/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ start_at: startIso, end_at: endIso }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error || 'Gagal menyimpan jadwal banner');
+      }
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, start_at: startIso, end_at: endIso } : item
+        )
+      );
+      setEditingScheduleId(null);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Gagal menyimpan jadwal banner');
+    } finally {
+      setSavingSchedule(false);
     }
   };
 
@@ -700,6 +781,33 @@ export default function AdminDashboardPage() {
                   />
                 </div>
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="banner-start-at" className="block text-xs font-medium text-[#475569] dark:text-[#949CAD] mb-1.5">
+                    Mulai tayang (opsional)
+                  </label>
+                  <input
+                    id="banner-start-at"
+                    type="datetime-local"
+                    value={startAt}
+                    onChange={(e) => setStartAt(e.target.value)}
+                    className="w-full px-2.5 py-2 rounded-lg bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-xs font-mono tabular-nums text-[#0F172A] dark:text-[#F3F5F8] focus-visible:outline-none focus-visible:border-[#E5AD24]/60"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="banner-end-at" className="block text-xs font-medium text-[#475569] dark:text-[#949CAD] mb-1.5">
+                    Takedown otomatis (opsional)
+                  </label>
+                  <input
+                    id="banner-end-at"
+                    type="datetime-local"
+                    value={endAt}
+                    onChange={(e) => setEndAt(e.target.value)}
+                    className="w-full px-2.5 py-2 rounded-lg bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-xs font-mono tabular-nums text-[#0F172A] dark:text-[#F3F5F8] focus-visible:outline-none focus-visible:border-[#E5AD24]/60"
+                  />
+                </div>
+              </div>
             </div>
 
             {uploading && (
@@ -929,15 +1037,35 @@ export default function AdminDashboardPage() {
             </div>
           ) : (
             <div className="divide-y divide-[#0F172A]/[0.08] dark:divide-white/[0.08]">
-              {items.map((item, index) => (
+              {items.map((item, index) => {
+                const schedState = getScheduleStatus(item);
+                const statusLabel =
+                  schedState === 'inactive'
+                    ? 'Nonaktif'
+                    : schedState === 'scheduled'
+                    ? 'Terjadwal'
+                    : schedState === 'expired'
+                    ? 'Berakhir'
+                    : 'Tayang';
+                const statusDotColor =
+                  schedState === 'active'
+                    ? 'bg-[#E5AD24]'
+                    : schedState === 'scheduled'
+                    ? 'bg-[#3B82F6]'
+                    : schedState === 'expired'
+                    ? 'bg-[#DC2626] dark:bg-[#E07A7A]'
+                    : 'bg-[#5F6778]';
+
+                return (
                 <div
                   key={item.id}
-                  className={`flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 transition-colors duration-150 ease-out gap-4 ${
+                  className={`px-6 py-4 transition-colors duration-150 ease-out space-y-3 ${
                     item.is_active
                       ? 'hover:bg-[#F7F8FA] dark:hover:bg-white/[0.02]'
                       : 'opacity-50 hover:bg-[#F7F8FA] dark:hover:bg-white/[0.02]/60 dark:hover:bg-white/[0.01] dark:bg-[#0B0E14]/60'
                   }`}
                 >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   {/* Left: Order Index, Thumbnail & Info */}
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="text-xs font-mono tabular-nums text-[#64748B] dark:text-[#5F6778] w-5 shrink-0">
@@ -968,7 +1096,7 @@ export default function AdminDashboardPage() {
 
                     <div className="min-w-0">
                       <h3 className="text-sm font-medium text-[#0F172A] dark:text-[#F3F5F8] truncate">{item.title}</h3>
-                      <div className="flex items-center gap-3 text-xs text-[#475569] dark:text-[#949CAD] mt-1">
+                      <div className="flex items-center gap-3 text-xs text-[#475569] dark:text-[#949CAD] mt-1 flex-wrap">
                         <span>{item.type === 'video' ? 'Video' : 'Gambar'}</span>
                         <span className="text-[#64748B] dark:text-[#5F6778]">•</span>
                         <span className="flex items-center gap-1 font-mono tabular-nums">
@@ -978,17 +1106,24 @@ export default function AdminDashboardPage() {
                         <span className="text-[#64748B] dark:text-[#5F6778]">•</span>
                         <span
                           className={`inline-flex items-center gap-1.5 ${
-                            item.is_active ? 'text-[#0F172A] dark:text-[#F3F5F8]' : 'text-[#64748B] dark:text-[#5F6778]'
+                            schedState === 'active'
+                              ? 'text-[#0F172A] dark:text-[#F3F5F8]'
+                              : schedState === 'expired'
+                              ? 'text-[#DC2626] dark:text-[#E07A7A]'
+                              : 'text-[#64748B] dark:text-[#949CAD]'
                           }`}
                         >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              item.is_active ? 'bg-[#E5AD24]' : 'bg-[#5F6778]'
-                            }`}
-                          />
-                          {item.is_active ? 'Tayang' : 'Nonaktif'}
+                          <span className={`w-1.5 h-1.5 rounded-full ${statusDotColor}`} />
+                          {statusLabel}
                         </span>
                       </div>
+                      {(item.start_at || item.end_at) && (
+                        <p className="text-[11px] font-mono text-[#64748B] dark:text-[#5F6778] mt-1">
+                          {item.start_at ? `Naik: ${formatScheduleLabel(item.start_at)}` : 'Langsung naik'}
+                          {' · '}
+                          {item.end_at ? `Turun: ${formatScheduleLabel(item.end_at)}` : 'Tanpa batas'}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -1028,6 +1163,24 @@ export default function AdminDashboardPage() {
                       />
                       <span className="text-xs text-[#64748B] dark:text-[#5F6778] pr-1">dtk</span>
                     </div>
+
+                    {/* Schedule Button */}
+                    <button
+                      onClick={() =>
+                        editingScheduleId === item.id
+                          ? setEditingScheduleId(null)
+                          : startEditSchedule(item)
+                      }
+                      aria-label={`Atur jadwal ${item.title}`}
+                      className={`p-2 rounded-lg border transition-colors duration-150 ease-out ${
+                        item.start_at || item.end_at
+                          ? 'bg-[#F1F3F7] dark:bg-[#181D29] border-[#E5AD24]/60 text-[#0F172A] dark:text-[#F3F5F8]'
+                          : 'bg-[#F1F3F7] dark:bg-[#181D29] border-[#0F172A]/[0.08] dark:border-white/[0.08] text-[#475569] dark:text-[#949CAD] hover:text-[#0F172A] dark:hover:text-[#F3F5F8]'
+                      }`}
+                      title="Atur jadwal naik & takedown"
+                    >
+                      <Calendar className="w-4 h-4" strokeWidth={1.5} />
+                    </button>
 
                     {/* Active Toggle */}
                     <button
@@ -1074,8 +1227,67 @@ export default function AdminDashboardPage() {
                       </button>
                     )}
                   </div>
+                  </div>
+
+                  {/* Inline Schedule Editor */}
+                  {editingScheduleId === item.id && (
+                    <div className="p-3 rounded-xl bg-[#F7F8FA] dark:bg-[#0B0E14] border border-[#0F172A]/[0.08] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                      <div className="sm:col-span-4">
+                        <label className="block text-[11px] text-[#64748B] dark:text-[#949CAD] mb-1">
+                          Mulai tayang
+                        </label>
+                        <input
+                          type="datetime-local"
+                          value={editStartAt}
+                          onChange={(e) => setEditStartAt(e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#11151E] border border-[#0F172A]/[0.12] dark:border-white/[0.12] text-xs font-mono tabular-nums text-[#0F172A] dark:text-[#F3F5F8]"
+                        />
+                      </div>
+                      <div className="sm:col-span-4">
+                        <label className="block text-[11px] text-[#64748B] dark:text-[#949CAD] mb-1">
+                          Takedown otomatis
+                        </label>
+                        <input
+                          type="datetime-local"
+                          value={editEndAt}
+                          onChange={(e) => setEditEndAt(e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#11151E] border border-[#0F172A]/[0.12] dark:border-white/[0.12] text-xs font-mono tabular-nums text-[#0F172A] dark:text-[#F3F5F8]"
+                        />
+                      </div>
+                      <div className="sm:col-span-4 flex items-center justify-end gap-1.5">
+                        {(editStartAt || editEndAt) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditStartAt('');
+                              setEditEndAt('');
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg bg-[#F1F3F7] dark:bg-[#181D29] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-xs text-[#475569] dark:text-[#949CAD]"
+                          >
+                            Reset
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setEditingScheduleId(null)}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#F1F3F7] dark:bg-[#181D29] border border-[#0F172A]/[0.08] dark:border-white/[0.08] text-xs text-[#475569] dark:text-[#949CAD]"
+                        >
+                          Batal
+                        </button>
+                        <button
+                          type="button"
+                          disabled={savingSchedule}
+                          onClick={() => handleSaveSchedule(item.id)}
+                          className="px-3 py-1.5 rounded-lg bg-[#1B2468] hover:bg-[#151C52] dark:bg-[#F3F5F8] dark:hover:bg-[#E2E6EE] disabled:opacity-40 text-white dark:text-[#0B0E14] text-xs font-medium"
+                        >
+                          {savingSchedule ? 'Menyimpan...' : 'Simpan'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

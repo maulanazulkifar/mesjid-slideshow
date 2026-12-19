@@ -13,9 +13,15 @@ CREATE TABLE IF NOT EXISTS public.media_items (
     duration INTEGER NOT NULL DEFAULT 10, -- duration in seconds (for images or max duration for videos)
     sort_order INTEGER NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT true,
+    start_at TIMESTAMPTZ,
+    end_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- If media_items already exists, run these safely:
+ALTER TABLE public.media_items ADD COLUMN IF NOT EXISTS start_at TIMESTAMPTZ;
+ALTER TABLE public.media_items ADD COLUMN IF NOT EXISTS end_at TIMESTAMPTZ;
 
 -- 2. Create index for faster querying by display order
 CREATE INDEX IF NOT EXISTS idx_media_items_sort ON public.media_items (sort_order ASC, created_at DESC);

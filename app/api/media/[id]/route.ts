@@ -23,6 +23,8 @@ export async function PATCH(
     if (typeof body.title === 'string') updateFields.title = body.title;
     if (typeof body.duration === 'number') updateFields.duration = body.duration;
     if (typeof body.sort_order === 'number') updateFields.sort_order = body.sort_order;
+    if (body.start_at !== undefined) updateFields.start_at = body.start_at || null;
+    if (body.end_at !== undefined) updateFields.end_at = body.end_at || null;
 
     const { data, error } = await supabase
       .from('media_items')
